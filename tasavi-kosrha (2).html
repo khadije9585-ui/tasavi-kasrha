@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>آموزش تساوی کسرها | پایه چهارم</title>
+<style>
+  :root{
+    --blue:#4FC3F7;
+    --yellow:#FFD166;
+    --green:#06D6A0;
+    --pink:#FF6B9D;
+    --purple:#6A4C93;
+    --cream:#FFF9F0;
+    --brown:#8B5A2B;
+    --dark:#3A3A5C;
+  }
+
+  *{box-sizing:border-box; margin:0; padding:0;}
+
+  body{
+    font-family: 'Vazirmatn', 'IRANSans', Tahoma, 'Segoe UI', Arial, sans-serif;
+    background: linear-gradient(160deg, var(--cream) 0%, #FFEFD5 40%, #E8F7FF 100%);
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:16px;
+    color: var(--dark);
+    overflow-x:hidden;
+  }
+
+  .app{
+    width:100%;
+    max-width:820px;
+    background:#fff;
+    border-radius:28px;
+    box-shadow: 0 20px 50px rgba(106,76,147,0.18);
+    position:relative;
+    overflow:hidden;
+    min-height:600px;
+    display:flex;
+    flex-direction:column;
+  }
+
+  /* progress bar - styled like a chocolate bar filling up */
+  .progress-track{
+    height:14px;
+    background: repeating-linear-gradient(90deg, #eee 0 18px, #f7f7f7 18px 36px);
+    position:relative;
+  }
+  .progress-fill{
+    height:100%;
+    width:16.6%;
+    background: linear-gradient(90deg, var(--brown), #C68642);
+    transition: width .5s ease;
+    border-radius: 0 8px 8px 0;
+  }
+
+  .score-badge{
+    position:absolute;
+    top:16px;
+    left:16px;
+    background: var(--purple);
+    color:#fff;
+    padding:8px 16px;
+    border-radius:20px;
+    font-weight:bold;
+    font-size:15px;
+    box-shadow:0 4px 10px rgba(106,76,147,.35);
+    z-index:5;
+    display:none;
+    align-items:center;
+    gap:6px;
+  }
+  .score-badge.show{display:flex;}
+
+  .slide{
+    display:none;
+    flex-direction:column;
+    padding:36px 30px 30px;
+    flex:1;
+    animation: fadeIn .5s ease;
+  }
+  .slide.active{display:flex;}
+
+  @keyframes fadeIn{
+    from{opacity:0; transform: translateY(14px);}
+    to{opacity:1; transform: translateY(0);}
+  }
+
+  h1{
+    font-size: clamp(22px, 5vw, 30px);
+    color: var(--purple);
+    text-align:center;
+    margin-bottom:10px;
+  }
+  h2{
+    font-size: clamp(19px, 4.2vw, 24px);
+    color: var(--brown);
+    margin-bottom:14px;
+    text-align:center;
+  }
+  p.lead{
+    text-align:center;
+    font-size:17px;
+    line-height:1.9;
+    color:#555;
+    margin-bottom:18px;
+  }
+
+  .mascot{
+    font-size:60px;
+    text-align:center;
+    margin-bottom:6px;
+    animation: bounce 2.2s ease-in-out infinite;
+  }
+  @keyframes bounce{
+    0%,100%{transform: translateY(0) rotate(-3deg);}
+    50%{transform: translateY(-10px) rotate(3deg);}
+  }
+
+  /* Slide 1 */
+  .welcome-box{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:16px;
+    margin-top:10px;
+  }
+  input[type="text"]{
+    width:100%;
+    max-width:320px;
+    padding:14px 18px;
+    border-radius:16px;
+    border:3px solid var(--blue);
+    font-size:18px;
+    text-align:center;
+    outline:none;
+    font-family:inherit;
+    transition:.2s;
+  }
+  input[type="text"]:focus{border-color:var(--pink); box-shadow:0 0 0 4px rgba(255,107,157,.15);}
+
+  .gentle-msg{
+    color:var(--pink);
+    font-weight:bold;
+    min-height:22px;
+    text-align:center;
+  }
+
+  button{
+    font-family:inherit;
+    cursor:pointer;
+    border:none;
+    outline:none;
+  }
+
+  .btn{
+    padding:14px 34px;
+    border-radius:50px;
+    font-size:18px;
+    font-weight:bold;
+    color:#fff;
+    background: linear-gradient(135deg, var(--blue), #29B6F6);
+    box-shadow:0 8px 18px rgba(79,195,247,.4);
+    transition: transform .15s ease, box-shadow .15s ease;
+  }
+  .btn:hover{transform: translateY(-3px) scale(1.03); box-shadow:0 12px 22px rgba(79,195,247,.5);}
+  .btn:active{transform: translateY(0) scale(.98);}
+
+  .btn-green{background: linear-gradient(135deg, var(--green), #05B18A); box-shadow:0 8px 18px rgba(6,214,160,.4);}
+  .btn-pink{background: linear-gradient(135deg, var(--pink), #E8447F); box-shadow:0 8px 18px rgba(255,107,157,.4);}
+  .btn-yellow{background: linear-gradient(135deg, var(--yellow), #F4A100); color:var(--dark); box-shadow:0 8px 18px rgba(255,209,102,.5);}
+  .btn-purple{background: linear-gradient(135deg, var(--purple), #543A75); box-shadow:0 8px 18px rgba(106,76,147,.4);}
+
+  .btn:disabled{opacity:.5; cursor:not-allowed; transform:none;}
+
+  .nav-row{
+    display:flex;
+    justify-content:center;
+    gap:14px;
+    margin-top:auto;
+    padding-top:22px;
+  }
+
+  .greeting-msg{
+    text-align:center;
+    font-size:20px;
+    font-weight:bold;
+    color:var(--purple);
+    margin:20px 0;
+    display:none;
+  }
+
+  /* Chocolate-bar fraction visual — the signature element */
+  .choco-bar{
+    display:flex;
+    justify-content:center;
+    gap:4px;
+    margin:14px auto;
+    max-width:320px;
+    flex-wrap:wrap;
+  }
+  .choco-square{
+    width:36px;
+    height:36px;
+    border-radius:8px;
+    background:#EADCC7;
+    border:2px solid #C9B18F;
+    transition: background .3s, transform .3s;
+  }
+  .choco-square.filled{
+    background: linear-gradient(135deg,#8B5A2B, #6B3F17);
+    border-color:#5A320F;
+  }
+  .choco-label{
+    text-align:center;
+    font-weight:bold;
+    color:var(--brown);
+    margin-top:6px;
+    font-size:15px;
+  }
+
+  .equal-row{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:18px;
+    flex-wrap:wrap;
+    margin:22px 0;
+  }
+  .frac-card{
+    background: var(--cream);
+    border:2px dashed var(--blue);
+    border-radius:16px;
+    padding:12px 16px;
+    text-align:center;
+    min-width:110px;
+  }
+  .frac{
+    font-size:22px;
+    font-weight:bold;
+    color:var(--purple);
+    display:inline-flex;
+    flex-direction:column;
+    align-items:center;
+    line-height:1.1;
+  }
+  .frac .num{border-bottom:2px solid var(--purple); padding:0 8px 3px;}
+  .frac .den{padding-top:3px;}
+
+  .eq-sign{font-size:24px; font-weight:bold; color:var(--pink);}
+
+  .rule-box{
+    background: linear-gradient(135deg, #FFF3D6, #FFE8B0);
+    border-radius:18px;
+    padding:16px 20px;
+    text-align:center;
+    font-size:16px;
+    line-height:1.8;
+    color:#7A4E00;
+    margin-top:10px;
+    border:2px solid var(--yellow);
+  }
+
+  /* Slide 3 - step examples */
+  .example-block{
+    background:#F5FBFF;
+    border-radius:18px;
+    padding:16px;
+    margin-bottom:14px;
+    border:2px solid #D6ECFB;
+  }
+  .example-block .frac-line{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:10px;
+    font-size:20px;
+    font-weight:bold;
+    color:var(--dark);
+    margin-bottom:6px;
+    flex-wrap:wrap;
+  }
+  .example-block .why{
+    text-align:center;
+    color:var(--green);
+    font-weight:bold;
+    font-size:14px;
+  }
+
+  .options{
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+    max-width:380px;
+    margin:16px auto;
+    width:100%;
+  }
+  .option-btn{
+    background:#fff;
+    border:2px solid #D9D2F0;
+    border-radius:14px;
+    padding:13px 18px;
+    font-size:17px;
+    font-weight:bold;
+    color:var(--dark);
+    transition:.2s;
+    text-align:center;
+  }
+  .option-btn:hover:not(:disabled){border-color:var(--blue); background:#F0FAFF;}
+  .option-btn.correct{background:#DFF7EC; border-color:var(--green); color:#0A7A54;}
+  .option-btn.wrong{background:#FFE7ED; border-color:var(--pink); color:#B0335A;}
+  .option-btn:disabled{cursor:default;}
+
+  .feedback{
+    text-align:center;
+    font-size:17px;
+    font-weight:bold;
+    min-height:26px;
+    margin-top:6px;
+  }
+  .feedback.ok{color:#0A7A54;}
+  .feedback.bad{color:#B0335A;}
+
+  /* Slide 4 quiz */
+  .quiz-header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:12px;
+  }
+  .q-counter{
+    background:var(--blue);
+    color:#fff;
+    padding:5px 14px;
+    border-radius:14px;
+    font-weight:bold;
+    font-size:14px;
+  }
+  .q-score{
+    background:var(--purple);
+    color:#fff;
+    padding:5px 14px;
+    border-radius:14px;
+    font-weight:bold;
+    font-size:14px;
+  }
+  .q-text{
+    text-align:center;
+    font-size:19px;
+    font-weight:bold;
+    margin:10px 0 6px;
+    color:var(--dark);
+  }
+  .q-explain{
+    text-align:center;
+    font-size:14px;
+    color:#777;
+    margin-top:8px;
+    min-height:18px;
+  }
+
+  /* Slide 5 memory game */
+  .game-grid{
+    display:grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap:12px;
+    max-width:420px;
+    margin:16px auto;
+  }
+  .card{
+    aspect-ratio:1/1;
+    background: linear-gradient(135deg, var(--purple), #543A75);
+    border-radius:16px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:22px;
+    font-weight:bold;
+    color:#fff;
+    cursor:pointer;
+    transition: transform .3s;
+    user-select:none;
+    box-shadow:0 6px 14px rgba(106,76,147,.3);
+  }
+  .card.flipped{
+    background:#fff;
+    color:var(--purple);
+    border:3px solid var(--blue);
+  }
+  .card.matched{
+    background:#DFF7EC;
+    color:#0A7A54;
+    border:3px solid var(--green);
+    cursor:default;
+  }
+  .card.shake{animation: shake .4s;}
+  @keyframes shake{
+    0%,100%{transform:translateX(0);}
+    25%{transform:translateX(-6px);}
+    75%{transform:translateX(6px);}
+  }
+
+  .game-status{
+    text-align:center;
+    font-weight:bold;
+    color:var(--purple);
+    min-height:24px;
+    margin-top:4px;
+  }
+
+  /* Slide 6 final */
+  .final-box{
+    text-align:center;
+    padding:20px 0;
+  }
+  .final-score{
+    font-size:48px;
+    font-weight:bold;
+    color:var(--purple);
+    margin:14px 0;
+  }
+  .trophy{font-size:70px; margin-bottom:6px;}
+
+  footer{
+    text-align:center;
+    font-size:12px;
+    color:#aaa;
+    padding:10px;
+    background:#FAFAFA;
+    border-top:1px solid #eee;
+  }
+
+  @media (max-width:480px){
+    .slide{padding:26px 16px 22px;}
+    .choco-square{width:28px; height:28px;}
+    .frac{font-size:18px;}
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <div class="score-badge" id="scoreBadge">⭐ امتیاز: <span id="scoreValue">0</span></div>
+  <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+
+  <!-- اسلاید ۱: خوش‌آمدگویی -->
+  <section class="slide active" id="slide1">
+    <div class="mascot">🍫</div>
+    <h1>به دنیای تساوی کسرها خوش آمدی</h1>
+    <p class="lead">امروز با هم یاد می‌گیریم چرا بعضی کسرها با اینکه شکل‌شان فرق دارد، اندازه‌شان یکی است!</p>
+
+    <div class="welcome-box" id="welcomeBox">
+      <input type="text" id="nameInput" placeholder="نام خودت رو اینجا بنویس..." maxlength="20">
+      <button class="btn btn-pink" onclick="startLearning()">بزن بریم! 🚀</button>
+      <div class="gentle-msg" id="gentleMsg"></div>
+    </div>
+
+    <div class="greeting-msg" id="greetingMsg"></div>
+    <div class="nav-row" id="slide1Nav" style="display:none;">
+      <button class="btn btn-green" onclick="goToSlide(2)">شروع درس 📖</button>
+    </div>
+  </section>
+
+  <!-- اسلاید ۲: مفهوم -->
+  <section class="slide" id="slide2">
+    <h2>🍫 کسرهای مساوی چه هستند؟</h2>
+    <p class="lead">بعضی کسرها با اینکه عددهای متفاوتی دارند، مقدارشان کاملاً برابر است.</p>
+
+    <div class="equal-row">
+      <div class="frac-card">
+        <div class="choco-bar" id="bar1"></div>
+        <div class="frac"><span class="num">1</span><span class="den">2</span></div>
+      </div>
+      <span class="eq-sign">=</span>
+      <div class="frac-card">
+        <div class="choco-bar" id="bar2"></div>
+        <div class="frac"><span class="num">2</span><span class="den">4</span></div>
+      </div>
+      <span class="eq-sign">=</span>
+      <div class="frac-card">
+        <div class="choco-bar" id="bar3"></div>
+        <div class="frac"><span class="num">4</span><span class="den">8</span></div>
+      </div>
+    </div>
+
+    <p class="lead" style="margin-top:0;">می‌بینی؟ هر سه شکلات، دقیقاً نصف‌شان رنگی است 🍫</p>
+
+    <div class="equal-row" style="margin-top:0;">
+      <div class="frac-card">
+        <div class="choco-bar" id="bar4"></div>
+        <div class="frac"><span class="num">1</span><span class="den">3</span></div>
+      </div>
+      <span class="eq-sign">=</span>
+      <div class="frac-card">
+        <div class="choco-bar" id="bar5"></div>
+        <div class="frac"><span class="num">2</span><span class="den">6</span></div>
+      </div>
+    </div>
+
+    <div class="rule-box">
+      💡 قانون طلایی: اگر صورت و مخرج یک کسر را در یک عدد یکسان ضرب کنیم، کسر مساوی به‌دست می‌آید!<br>
+      مثلاً: <b>۱÷۲ &nbsp;×۲&nbsp; = &nbsp;۲÷۴</b>
+    </div>
+
+    <div class="nav-row">
+      <button class="btn btn-purple" onclick="goToSlide(1)">قبلی</button>
+      <button class="btn btn-green" onclick="goToSlide(3)">بعدی ➡️</button>
+    </div>
+  </section>
+
+  <!-- اسلاید ۳: مثال‌های تعاملی -->
+  <section class="slide" id="slide3">
+    <h2>🔍 حالا با هم قدم به قدم بریم جلو</h2>
+
+    <div class="example-block">
+      <div class="frac-line">
+        <span>۱/۲</span><span>=</span><span>۲/۴</span>
+      </div>
+      <div class="why">چون صورت و مخرج در ۲ ضرب شده‌اند ✖️</div>
+    </div>
+
+    <div class="example-block">
+      <div class="frac-line">
+        <span>۲/۳</span><span>=</span><span>۴/۶</span>
+      </div>
+      <div class="why">چون صورت و مخرج در ۲ ضرب شده‌اند ✖️</div>
+    </div>
+
+    <h2 style="margin-top:10px;">🎯 حالا نوبت توست!</h2>
+    <p class="lead" style="margin-bottom:6px;">کدام کسر با <b>۱/۲</b> مساوی است؟</p>
+
+    <div class="options" id="practiceOptions">
+      <button class="option-btn" onclick="checkPractice(this, false)">۲/۳</button>
+      <button class="option-btn" onclick="checkPractice(this, true)">۲/۴</button>
+      <button class="option-btn" onclick="checkPractice(this, false)">۳/۵</button>
+    </div>
+    <div class="feedback" id="practiceFeedback"></div>
+
+    <div class="nav-row">
+      <button class="btn btn-purple" onclick="goToSlide(2)">قبلی</button>
+      <button class="btn btn-green" id="toSlide4Btn" onclick="goToSlide(4)" disabled>بعدی ➡️</button>
+    </div>
+  </section>
+
+  <!-- اسلاید ۴: آزمون -->
+  <section class="slide" id="slide4">
+    <div class="quiz-header">
+      <span class="q-counter" id="qCounter">سؤال ۱ از ۵</span>
+      <span class="q-score">امتیاز آزمون: <span id="quizScore">0</span></span>
+    </div>
+    <h2>📝 آزمون تساوی کسرها</h2>
+    <div class="q-text" id="qText"></div>
+    <div class="options" id="qOptions"></div>
+    <div class="q-explain" id="qExplain"></div>
+
+    <div class="nav-row">
+      <button class="btn btn-yellow" id="nextQBtn" onclick="nextQuestion()" style="display:none;">سؤال بعدی ➡️</button>
+    </div>
+  </section>
+
+  <!-- اسلاید ۵: بازی -->
+  <section class="slide" id="slide5">
+    <h2>🎮 بازی جفت‌یابی کسرهای مساوی</h2>
+    <p class="lead" style="margin-bottom:6px;">کارت‌ها را بزن و جفت کسرهای مساوی را پیدا کن!</p>
+    <div class="game-grid" id="gameGrid"></div>
+    <div class="game-status" id="gameStatus"></div>
+
+    <div class="nav-row">
+      <button class="btn btn-green" id="toSlide6Btn" onclick="goToSlide(6)" style="display:none;">دیدن نتیجه نهایی 🏁</button>
+    </div>
+  </section>
+
+  <!-- اسلاید ۶: نتیجه -->
+  <section class="slide" id="slide6">
+    <div class="final-box">
+      <div class="trophy" id="finalTrophy">🏆</div>
+      <h1 id="finalName">آفرین!</h1>
+      <div class="final-score" id="finalScore">0</div>
+      <p class="lead" id="finalMsg"></p>
+    </div>
+
+    <div class="nav-row">
+      <button class="btn btn-yellow" onclick="playAgain()">دوباره بازی کن 🔄</button>
+      <button class="btn btn-purple" onclick="restartAll()">شروع از اول 🏠</button>
+    </div>
+  </section>
+
+  <footer>طراح: خدیجه سیدمحمدی</footer>
+</div>
+
+<script>
+// ---------------- حالت کلی برنامه ----------------
+let studentName = "";
+let totalScore = 0;
+let currentSlideNum = 1;
+
+// ---------------- ابزار نوار شکلاتی برای نمایش کسر ----------------
+function renderChocoBar(containerId, numerator, denominator){
+  const el = document.getElementById(containerId);
+  el.innerHTML = "";
+  for(let i=0; i<denominator; i++){
+    const sq = document.createElement("div");
+    sq.className = "choco-square" + (i < numerator ? " filled" : "");
+    el.appendChild(sq);
+  }
+}
+
+function initBars(){
+  renderChocoBar("bar1", 1, 2);
+  renderChocoBar("bar2", 2, 4);
+  renderChocoBar("bar3", 4, 8);
+  renderChocoBar("bar4", 1, 3);
+  renderChocoBar("bar5", 2, 6);
+}
+initBars();
+
+// ---------------- امتیازدهی ----------------
+function addScore(points){
+  totalScore += points;
+  document.getElementById("scoreValue").textContent = totalScore;
+  document.getElementById("quizScore").textContent = totalScore;
+}
+
+// ---------------- ناوبری بین اسلایدها ----------------
+function goToSlide(n){
+  document.querySelectorAll(".slide").forEach(s => s.classList.remove("active"));
+  document.getElementById("slide" + n).classList.add("active");
+  currentSlideNum = n;
+  document.getElementById("progressFill").style.width = (n/6*100) + "%";
+
+  if(n === 4 && !quizStarted){
+    quizStarted = true;
+    showQuestion();
+  }
+  if(n === 5 && !gameStarted){
+    gameStarted = true;
+    setupGame();
+  }
+  if(n === 6){
+    showFinalResult();
+  }
+  window.scrollTo(0,0);
+}
+
+// ---------------- اسلاید ۱: شروع ----------------
+function startLearning(){
+  const nameInput = document.getElementById("nameInput").value.trim();
+  const gentleMsg = document.getElementById("gentleMsg");
+
+  if(nameInput === ""){
+    gentleMsg.textContent = "لطفاً نام خودت رو وارد کن تا با هم شروع کنیم 🌸";
+    return;
+  }
+
+  studentName = nameInput;
+  gentleMsg.textContent = "";
+  document.getElementById("welcomeBox").style.display = "none";
+
+  const greeting = document.getElementById("greetingMsg");
+  greeting.textContent = `سلام ${studentName} عزیز! آماده‌ای با هم تساوی کسرها را یاد بگیریم؟ 🎉`;
+  greeting.style.display = "block";
+  document.getElementById("scoreBadge").classList.add("show");
+  document.getElementById("slide1Nav").style.display = "flex";
+}
+
+// ---------------- اسلاید ۳: تمرین ----------------
+let practiceAnswered = false;
+function checkPractice(btn, isCorrect){
+  if(practiceAnswered) return;
+  practiceAnswered = true;
+
+  const buttons = document.querySelectorAll("#practiceOptions .option-btn");
+  buttons.forEach(b => b.disabled = true);
+
+  const feedback = document.getElementById("practiceFeedback");
+  if(isCorrect){
+    btn.classList.add("correct");
+    feedback.textContent = `آفرین ${studentName}! تو خیلی باهوشی 🌟`;
+    feedback.className = "feedback ok";
+    addScore(10);
+  } else {
+    btn.classList.add("wrong");
+    buttons.forEach(b => { if(b.textContent.trim() === "۲/۴") b.classList.add("correct"); });
+    feedback.textContent = `اشکالی ندارد ${studentName} جان، دوباره فکر کن 🌈 (پاسخ درست: ۲/۴)`;
+    feedback.className = "feedback bad";
+  }
+  document.getElementById("toSlide4Btn").disabled = false;
+}
+
+// ---------------- اسلاید ۴: آزمون ----------------
+const questions = [
+  {
+    text: "کدام کسر با ۱/۲ مساوی است؟",
+    options: ["۲/۴", "۲/۳", "۳/۵", "۱/۴"],
+    correct: 0,
+    explain: "۱/۲ = ۲/۴ چون صورت و مخرج در ۲ ضرب شده‌اند."
+  },
+  {
+    text: "کدام کسر با ۲/۳ مساوی است؟",
+    options: ["۳/۴", "۴/۶", "۲/۵", "۱/۳"],
+    correct: 1,
+    explain: "۲/۳ = ۴/۶ چون صورت و مخرج در ۲ ضرب شده‌اند."
+  },
+  {
+    text: "جای خالی را کامل کن: ۳/۴ = ؟/۸",
+    options: ["۵", "۶", "۷", "۸"],
+    correct: 1,
+    explain: "چون مخرج از ۴ به ۸ دو برابر شده، صورت هم باید دو برابر شود: ۳×۲=۶"
+  },
+  {
+    text: "کدام گزینه با ۱/۴ برابر است؟",
+    options: ["۲/۸", "۲/۵", "۳/۸", "۱/۲"],
+    correct: 0,
+    explain: "۱/۴ = ۲/۸ چون صورت و مخرج در ۲ ضرب شده‌اند."
+  },
+  {
+    text: "آیا ۲/۶ و ۱/۳ با هم مساوی‌اند؟",
+    options: ["بله مساوی‌اند", "خیر مساوی نیستند", "فقط گاهی مساوی‌اند", "نمی‌شود گفت"],
+    correct: 0,
+    explain: "بله! چون ۱×۲=۲ و ۳×۲=۶، پس ۱/۳ = ۲/۶"
+  }
+];
+
+let quizStarted = false;
+let currentQ = 0;
+let questionAnswered = false;
+
+function showQuestion(){
+  const q = questions[currentQ];
+  document.getElementById("qCounter").textContent = `سؤال ${currentQ+1} از ${questions.length}`;
+  document.getElementById("qText").textContent = q.text;
+  document.getElementById("qExplain").textContent = "";
+  document.getElementById("nextQBtn").style.display = "none";
+  questionAnswered = false;
+
+  const optionsEl = document.getElementById("qOptions");
+  optionsEl.innerHTML = "";
+  q.options.forEach((opt, idx) => {
+    const b = document.createElement("button");
+    b.className = "option-btn";
+    b.textContent = opt;
+    b.onclick = () => answerQuestion(idx);
+    optionsEl.appendChild(b);
+  });
+}
+
+function answerQuestion(idx){
+  if(questionAnswered) return;
+  questionAnswered = true;
+
+  const q = questions[currentQ];
+  const buttons = document.querySelectorAll("#qOptions .option-btn");
+  buttons.forEach(b => b.disabled = true);
+
+  const explainEl = document.getElementById("qExplain");
+
+  if(idx === q.correct){
+    buttons[idx].classList.add("correct");
+    addScore(10);
+    explainEl.textContent = `آفرین ${studentName}! درست گفتی 🌟 ${q.explain}`;
+  } else {
+    buttons[idx].classList.add("wrong");
+    buttons[q.correct].classList.add("correct");
+    explainEl.textContent = `پاسخ درست این بود: ${q.options[q.correct]}. ${q.explain}`;
+  }
+
+  if(currentQ < questions.length - 1){
+    document.getElementById("nextQBtn").style.display = "inline-block";
+  } else {
+    const goBtn = document.createElement("button");
+    goBtn.className = "btn btn-green";
+    goBtn.textContent = "برو سراغ بازی 🎮";
+    goBtn.onclick = () => goToSlide(5);
+    document.getElementById("nextQBtn").style.display = "none";
+    document.querySelector("#slide4 .nav-row").appendChild(goBtn);
+  }
+}
+
+function nextQuestion(){
+  currentQ++;
+  showQuestion();
+}
+
+// ---------------- اسلاید ۵: بازی جفت‌یابی ----------------
+let gameStarted = false;
+let gamePairs = [
+  {label:"۱/۲", value:0.5}, {label:"۲/۴", value:0.5},
+  {label:"۱/۳", value:0.333}, {label:"۲/۶", value:0.333},
+  {label:"۳/۴", value:0.75}, {label:"۶/۸", value:0.75}
+];
+let flippedCards = [];
+let matchedCount = 0;
+let lockBoard = false;
+
+function shuffle(arr){
+  for(let i = arr.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i+1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function setupGame(){
+  matchedCount = 0;
+  flippedCards = [];
+  const shuffled = shuffle([...gamePairs]);
+  const grid = document.getElementById("gameGrid");
+  grid.innerHTML = "";
+
+  shuffled.forEach((card, idx) => {
+    const cardEl = document.createElement("div");
+    cardEl.className = "card";
+    cardEl.dataset.value = card.value;
+    cardEl.dataset.label = card.label;
+    cardEl.dataset.index = idx;
+    cardEl.textContent = "🍫";
+    cardEl.onclick = () => flipCard(cardEl);
+    grid.appendChild(cardEl);
+  });
+  document.getElementById("gameStatus").textContent = "";
+  document.getElementById("toSlide6Btn").style.display = "none";
+}
+
+function flipCard(cardEl){
+  if(lockBoard) return;
+  if(cardEl.classList.contains("flipped") || cardEl.classList.contains("matched")) return;
+
+  cardEl.classList.add("flipped");
+  cardEl.textContent = cardEl.dataset.label;
+  flippedCards.push(cardEl);
+
+  if(flippedCards.length === 2){
+    lockBoard = true;
+    const [a, b] = flippedCards;
+    const statusEl = document.getElementById("gameStatus");
+
+    if(a.dataset.value === b.dataset.value && a !== b){
+      setTimeout(() => {
+        a.classList.add("matched");
+        b.classList.add("matched");
+        matchedCount++;
+        addScore(15);
+        const messages = [
+          `عالیه ${studentName}!`,
+          `درست پیدا کردی ${studentName} قهرمان!`,
+          `تو در یادگیری کسرها فوق‌العاده‌ای!`
+        ];
+        statusEl.textContent = messages[Math.floor(Math.random()*messages.length)];
+        statusEl.style.color = "#0A7A54";
+        flippedCards = [];
+        lockBoard = false;
+
+        if(matchedCount === gamePairs.length / 2){
+          statusEl.textContent = `همه جفت‌ها رو پیدا کردی ${studentName}! امتیاز کل تا اینجا: ${totalScore} ⭐`;
+          document.getElementById("toSlide6Btn").style.display = "inline-block";
+        }
+      }, 500);
+    } else {
+      a.classList.add("shake");
+      b.classList.add("shake");
+      statusEl.textContent = `اشکالی نداره ${studentName} جان، دوباره امتحان کن 🌈`;
+      statusEl.style.color = "#B0335A";
+      setTimeout(() => {
+        a.classList.remove("flipped", "shake");
+        b.classList.remove("flipped", "shake");
+        a.textContent = "🍫";
+        b.textContent = "🍫";
+        flippedCards = [];
+        lockBoard = false;
+      }, 900);
+    }
+  }
+}
+
+// ---------------- اسلاید ۶: نتیجه نهایی ----------------
+function showFinalResult(){
+  document.getElementById("finalName").textContent = `${studentName} عزیز، این نتیجه توست!`;
+  document.getElementById("finalScore").textContent = totalScore;
+
+  const trophy = document.getElementById("finalTrophy");
+  const msg = document.getElementById("finalMsg");
+
+  if(totalScore >= 90){
+    trophy.textContent = "🏆";
+    msg.textContent = `آفرین ${studentName} عزیز! تو استاد تساوی کسرها شدی! 🏆`;
+  } else if(totalScore >= 50){
+    trophy.textContent = "🌟";
+    msg.textContent = `خیلی خوب بود ${studentName}! کمی تمرین بیشتر تو را عالی‌تر می‌کند 🌟`;
+  } else {
+    trophy.textContent = "💖";
+    msg.textContent = `خسته نباشی ${studentName} جان! تو تلاش کردی و این خیلی ارزشمند است 💖`;
+  }
+}
+
+function playAgain(){
+  // فقط بازی و امتیاز را از نو شروع می‌کند، نام دانش‌آموز حفظ می‌شود
+  totalScore = 0;
+  addScore(0);
+  currentQ = 0;
+  quizStarted = false;
+  gameStarted = false;
+  practiceAnswered = false;
+
+  document.querySelectorAll("#practiceOptions .option-btn").forEach(b => {
+    b.disabled = false;
+    b.classList.remove("correct","wrong");
+  });
+  document.getElementById("practiceFeedback").textContent = "";
+  document.getElementById("toSlide4Btn").disabled = true;
+
+  // حذف دکمه اضافه‌ی «برو سراغ بازی» در صورت وجود
+  const navRow = document.querySelector("#slide4 .nav-row");
+  navRow.innerHTML = '<button class="btn btn-yellow" id="nextQBtn" onclick="nextQuestion()" style="display:none;">سؤال بعدی ➡️</button>';
+
+  goToSlide(2);
+}
+
+function restartAll(){
+  studentName = "";
+  totalScore = 0;
+  document.getElementById("scoreValue").textContent = "0";
+  document.getElementById("quizScore").textContent = "0";
+  document.getElementById("scoreBadge").classList.remove("show");
+  document.getElementById("nameInput").value = "";
+  document.getElementById("welcomeBox").style.display = "flex";
+  document.getElementById("greetingMsg").style.display = "none";
+  document.getElementById("slide1Nav").style.display = "none";
+  document.getElementById("gentleMsg").textContent = "";
+
+  currentQ = 0;
+  quizStarted = false;
+  gameStarted = false;
+  practiceAnswered = false;
+
+  document.querySelectorAll("#practiceOptions .option-btn").forEach(b => {
+    b.disabled = false;
+    b.classList.remove("correct","wrong");
+  });
+  document.getElementById("practiceFeedback").textContent = "";
+  document.getElementById("toSlide4Btn").disabled = true;
+
+  const navRow = document.querySelector("#slide4 .nav-row");
+  navRow.innerHTML = '<button class="btn btn-yellow" id="nextQBtn" onclick="nextQuestion()" style="display:none;">سؤال بعدی ➡️</button>';
+
+  goToSlide(1);
+}
+</script>
+</body>
+</html>
